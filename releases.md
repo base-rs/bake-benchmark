@@ -1,6 +1,6 @@
 # Releases
 
-## Unreleased
+## v0.3.1
 
 - Require `bake` 0.20 or later, instead of 0.20 only, so that Cargo can resolve this crate to the same `bake` as a task package that moves to a later 0.x release; with two `bake` versions, the task binary would not discover this crate's tasks.
 
