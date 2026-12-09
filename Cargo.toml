@@ -17,8 +17,8 @@ resolver = "3"
 reviewers = ["base-rs/maintainers"]
 
 [dependencies]
-# Tasks register through Bake's linkme slice, so they are visible only to the same semver-compatible Bake; release a new version for each Bake minor version.
-bake = "0.20.1"
+# Tasks register through Bake's linkme slice, so they are visible only to a task package that links the same Bake. Accept every 0.x release from 0.20, as the other task libraries do, so that Cargo can select one Bake for both.
+bake = ">=0.20, <1"
 base-benchmark = { version = "0.4.0", default-features = false, features = ["runner"] }
 
 [dev-dependencies]
