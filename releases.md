@@ -1,5 +1,9 @@
 # Releases
 
+## Unreleased
+
+- Require `bake` 0.20 or later, instead of 0.20 only, so that Cargo can resolve this crate to the same `bake` as a task package that moves to a later 0.x release; with two `bake` versions, the task binary would not discover this crate's tasks.
+
 ## v0.3.0
 
 - Breaking: update to `base-benchmark` 0.4, whose types the tasks return; see its [release notes](https://github.com/base-rs/base-benchmark/blob/main/releases.md#v040). It adds multi-process scenarios: services and one driver per sample, ready lines, the driver's window markers, and services' CPU per request. Prepared manifests are version 3, plans version 3, campaigns version 2, and summaries version 3. `ArtifactManifest`, reached through `Prepared::manifest`, gains `helpers`, the helper roles built once from the baseline tree, and `Summary`, reached through `Campaign::summary`, gains `placement`, while its comparisons involving invalid responses are invalid, without metrics (`PairSummary::invalid`). The scenarios of each `Suite` that `benchmark:list` returns gain `roles` and `shared_placement`. `benchmark:smoke` on a workspace whose roles run external programs fails unless `--program` gives each one's path, since 0.4's `Workspace::smoke` needs the program of every scenario's roles. The `warnings` the tasks return include roles that share physical cores and, first, invalid comparisons.
