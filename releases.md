@@ -1,9 +1,14 @@
 # Releases
 
-## Unreleased
+## v0.3.2
 
 - Add `benchmark:instructions`, the instruction gate of `base-benchmark`: `cargo bake benchmark:instructions --base REV` counts each stage that the workspace declares in `[workspace.metadata.base-benchmark.instructions]` under callgrind, at `REV` and at the working tree, and fails where one grows by more than the gate's threshold, or where the driver changed, unless `--description`, the pull request's description, states why. `--summary` appends the table to a Markdown file, such as `$GITHUB_STEP_SUMMARY`.
 - Accept any `bake` from 0.20, without an upper bound, so that a task package and the task libraries it links keep resolving to one `bake` when a new major version is released, rather than registering tasks with two.
+- Add benchmark:instructions, the instruction gate of base-benchmark. ([#18](https://github.com/base-rs/bake-benchmark/pull/18))
+- Update bake to 0.30 and bake-cargo to 0.14. ([#17](https://github.com/base-rs/bake-benchmark/pull/17))
+- Update the task tooling to bake 0.25, bake-cargo 0.13.1, and base-project 0.1.16. ([#16](https://github.com/base-rs/bake-benchmark/pull/16))
+- Run tasks with bake::main(), which reports errors through base-console. ([#15](https://github.com/base-rs/bake-benchmark/pull/15))
+- Accept any `bake` from 0.20, without an upper bound. ([#14](https://github.com/base-rs/bake-benchmark/pull/14))
 
 ## v0.3.1
 
