@@ -536,6 +536,76 @@ fn multi_process_scenarios_take_external_programs_and_role_cpus() {
     );
 }
 
+/// The instruction gate is a task of the shared implementation, whose errors are the command's.
+#[test]
+fn the_instruction_gate_delegates_to_the_shared_workspace_operation() {
+    let names: Vec<String> = bake::Registry::discover()
+        .unwrap()
+        .tasks()
+        .map(|task| task.name().to_owned())
+        .collect();
+    assert!(names.iter().any(|name| name == "benchmark:instructions"));
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().join("project");
+    // A workspace that declares no gate.
+    fixture(&root);
+    std::fs::write(
+        root.join("description.md"),
+        "Instructions: nothing grew here\n",
+    )
+    .unwrap();
+    let mut context = context(&root);
+    let task = error(
+        &mut context,
+        "benchmark:instructions",
+        &[
+            "--base",
+            "HEAD",
+            "--description",
+            "description.md",
+            "--summary",
+            "summary.md",
+        ],
+    );
+    assert!(task.ends_with("the workspace declares no gate"), "{task}");
+    assert_eq!(
+        error(&mut context, "benchmark:instructions", &["--base", "HEAD"]),
+        task
+    );
+    let manifest = root.join("Cargo.toml").display().to_string();
+    let description = root.join("description.md").display().to_string();
+    let (succeeded, command) = cli(&[
+        "instructions",
+        "--base",
+        "HEAD",
+        "--manifest-path",
+        &manifest,
+        "--description",
+        &description,
+    ]);
+    assert!(!succeeded);
+    assert_eq!(
+        command.trim_end(),
+        task.replacen("benchmark:instructions", "base-benchmark", 1)
+    );
+    let missing = error(
+        &mut context,
+        "benchmark:instructions",
+        &["--base", "HEAD", "--description", "missing.md"],
+    );
+    let (_, command) = cli(&[
+        "instructions",
+        "--base",
+        "HEAD",
+        "--description",
+        &root.join("missing.md").display().to_string(),
+    ]);
+    assert_eq!(
+        command.trim_end(),
+        missing.replacen("benchmark:instructions", "base-benchmark", 1)
+    );
+}
+
 /// A CPU this test process may run on, since hosts and containers do not always allow CPU 0.
 fn allowed_cpu() -> String {
     let status = std::fs::read_to_string("/proc/self/status").unwrap();

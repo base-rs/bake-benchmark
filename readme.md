@@ -2,7 +2,7 @@
 
 Bake tasks for the shared Base benchmark tooling in [`base-benchmark`](https://github.com/base-rs/base-benchmark).
 
-The tasks are `benchmark:list`, `benchmark:prepare`, `benchmark:smoke`, `benchmark:run`, and `benchmark:summarize`. Each one translates its arguments into the same `base-benchmark` operation that the `base-benchmark` command uses. Preparation, collection, locking, cleanup, validation, and summaries are implemented once, in the core. No Python is involved.
+The tasks are `benchmark:list`, `benchmark:prepare`, `benchmark:smoke`, `benchmark:run`, `benchmark:summarize`, and `benchmark:instructions`, the instruction gate. Each one translates its arguments into the same `base-benchmark` operation that the `base-benchmark` command uses. Preparation, collection, locking, cleanup, validation, and summaries are implemented once, in the core. No Python is involved.
 
 **Status:** an initial implementation on `base-benchmark` 0.4, used by the `base-html` rendering benchmark. The tasks expose the core's multi-process scenarios: `benchmark:smoke` and `benchmark:run` take their external programs with `--program NAME=PATH`, and `benchmark:run` places their roles with `--role-cpus ROLE=CPUS`.
 
