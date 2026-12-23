@@ -6,8 +6,8 @@
 //! Each task translates its arguments into a [`base_benchmark::Workspace`] operation. Preparation, collection, locking, cleanup, validation, summaries, and every default are implemented once, in `base-benchmark`; the `base-benchmark` command calls the same operations.
 use bake::{Context, Error, Result};
 use base_benchmark::{
-    ArtifactManifest, Campaign, Cancellation, Mode, PrepareRequest, Prepared, RunRequest, Suite,
-    Tree, Workspace, parse_cpus, remote::Remote, summarize_directory,
+    ArtifactManifest, Campaign, Cancellation, InstructionsRequest, Mode, Outcome, PrepareRequest,
+    Prepared, RunRequest, Suite, Tree, Workspace, parse_cpus, remote::Remote, summarize_directory,
 };
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -471,4 +471,28 @@ pub fn summarize(
     let campaign = summarize_directory(&resolve(context, output)).map_err(failed)?;
     eprintln!("{}", campaign.report);
     Ok(campaign)
+}
+
+/// Count each stage of the instruction gate that the workspace declares in `[workspace.metadata.base-benchmark.instructions]`, at `--base` and at the working tree, under callgrind, and fail where a stage grows by more than the gate's threshold, or where the driver changed, unless the pull request's description states why in an `Instructions:` line. The table goes to stderr.
+#[bake::task]
+pub fn instructions(
+    context: &mut Context,
+    #[bake(named, help = "The revision counted as the base, such as HEAD^1.")] base: String,
+    #[bake(help = "The pull request's description, read for a stated reason.")] description: Option<
+        PathBuf,
+    >,
+    #[bake(help = "A Markdown file the table is appended to, such as $GITHUB_STEP_SUMMARY.")]
+    summary: Option<PathBuf>,
+    #[bake(help = "Workspace manifest; defaults to Cargo.toml in the project root.")] manifest_path: Option<PathBuf>,
+) -> Result<Outcome> {
+    let mut request = InstructionsRequest::new(base);
+    if let Some(path) = description {
+        let path = resolve(context, path);
+        request.description = std::fs::read_to_string(&path)
+            .map_err(|error| Error::new(format!("cannot read {}: {error}", path.display())))?;
+    }
+    request.summary = summary.map(|path| resolve(context, path));
+    workspace(context, manifest_path)
+        .instructions(&request, &mut std::io::stderr())
+        .map_err(failed)
 }
